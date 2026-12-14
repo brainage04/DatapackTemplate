@@ -20,7 +20,9 @@ out=$(mktemp -d "$HOME/agent-work/verification/verify/datapack-template/run.XXXX
 echo "$out"
 (
 set -x
-test -x init.sh && test -f .github/workflows/init.yml && test -d data/brainage_template
+test -x init.sh
+test -f .github/workflows/init.yml
+test -d data/brainage_template
 tmp=$(mktemp -d ./init-proof.XXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 cp -R init.sh pack.mcmeta data .github "$tmp/"
@@ -34,7 +36,8 @@ grep -F '/trigger sampleowner_orchard_tools.config' "$tmp/data/sampleowner_orcha
 test ! -e "$tmp/data/brainage_template"
 test ! -e "$tmp/.github"
 test ! -e "$tmp/init.sh"
-test -x init.sh && test -f .github/workflows/init.yml
+test -x init.sh
+test -f .github/workflows/init.yml
 echo 'Generated pack is independent of the template' 
 ) 2>&1 | tee "$out/run.log"
 test -s "$out/run.log"
