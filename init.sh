@@ -42,6 +42,7 @@ echo "Setting datapack id to $datapack_id"
   mv "$base"/data/brainage_template "$base"/data/"$datapack_id"
 
   rm -rf "$base"/.github
+  rm -rf "$base/.omp/skills/verify-datapack-template"
   rm "$(readlink -f "$0")"
 )
 
