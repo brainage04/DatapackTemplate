@@ -25,7 +25,7 @@ test -f .github/workflows/init.yml
 test -d data/brainage_template
 tmp=$(mktemp -d ./init-proof.XXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
-cp -R init.sh pack.mcmeta data .github "$tmp/"
+cp -R init.sh pack.mcmeta data .github .omp "$tmp/"
 (cd "$tmp" && bash ./init.sh SampleOwner OrchardTools)
 grep -F "SampleOwner's Orchard Tools Datapack" "$tmp/pack.mcmeta"
 for entry in load tick; do
@@ -35,6 +35,7 @@ done
 grep -F '/trigger sampleowner_orchard_tools.config' "$tmp/data/sampleowner_orchard_tools/function/load.mcfunction"
 test ! -e "$tmp/data/brainage_template"
 test ! -e "$tmp/.github"
+test ! -e "$tmp/.omp/skills/verify-datapack-template"
 test ! -e "$tmp/init.sh"
 test -x init.sh
 test -f .github/workflows/init.yml
