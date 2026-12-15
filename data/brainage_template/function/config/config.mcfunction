@@ -14,5 +14,5 @@ tellraw @s {"text": "                                ","color": "gray","striketh
 function brainage_template:sounds/click
 
 # Reset Trigger
-scoreboard players set @s brainage_template.config 0
-scoreboard players enable @s brainage_template.config
+scoreboard players set @s ba_tpl.config 0
+scoreboard players enable @s ba_tpl.config

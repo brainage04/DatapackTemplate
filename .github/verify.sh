@@ -23,10 +23,10 @@ timeout --kill-after=15s "$server_timeout" java -XX:ActiveProcessorCount=2 -Xmx1
         if [[ $line == *'Done ('*'For help'* ]]; then
             cat >&3 <<'EOF'
 datapack list enabled
-scoreboard players get #brainage_template brainage_template.installed
-scoreboard players set #brainage_template brainage_template.installed 0
+scoreboard players get #pack ba_tpl.active
+scoreboard players set #pack ba_tpl.active 0
 function brainage_template:config/install
-scoreboard players get #brainage_template brainage_template.installed
+scoreboard players get #pack ba_tpl.active
 stop
 EOF
         fi
@@ -37,4 +37,4 @@ if grep -Ei "/(ERROR|FATAL)\]|couldn't load|failed to (load|parse)|parse error|w
 fi
 grep -F 'enabled:' server.log | grep -F "file/$pack"
 grep -F 'function' server.log | grep -F 'brainage_template:config/install'
-test "$(grep -Fc '#brainage_template has 1' server.log)" -eq 2
+test "$(grep -Fc '#pack has 1' server.log)" -eq 2

@@ -14,13 +14,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4.1.1
       - name: Initialize Repo
+        env:
+          SCORE_PREFIX: ${{ vars.SCORE_PREFIX }}
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           
-          owner=$(echo $GITHUB_REPOSITORY | cut -d/ -f1)
-          datapack_name=$(echo $GITHUB_REPOSITORY | cut -d/ -f2 | tr -d "-" | tr -d ".")
-          ./init.sh "$owner" "$datapack_name"
+          owner=${GITHUB_REPOSITORY%/*}
+          datapack_name=${GITHUB_REPOSITORY#*/}
+          datapack_name=${datapack_name//[.-]/}
+          ./init.sh "$owner" "$datapack_name" ${SCORE_PREFIX:+"$SCORE_PREFIX"}
           
           git add .
           git commit -F- <<EOF

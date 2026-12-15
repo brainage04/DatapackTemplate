@@ -26,13 +26,15 @@ test -d data/brainage_template
 tmp=$(mktemp -d ./init-proof.XXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 cp -R init.sh pack.mcmeta data .github .omp "$tmp/"
+if (cd "$tmp" && bash ./init.sh SampleOwner OrchardTools toolong123); then exit 1; fi
+test -d "$tmp/data/brainage_template"
 (cd "$tmp" && bash ./init.sh SampleOwner OrchardTools)
 grep -F "SampleOwner's Orchard Tools Datapack" "$tmp/pack.mcmeta"
 for entry in load tick; do
   grep -F "sampleowner_orchard_tools:$entry" "$tmp/data/minecraft/tags/function/$entry.json"
   test -s "$tmp/data/sampleowner_orchard_tools/function/$entry.mcfunction"
 done
-grep -F '/trigger sampleowner_orchard_tools.config' "$tmp/data/sampleowner_orchard_tools/function/load.mcfunction"
+grep -F '/trigger so_ot.config' "$tmp/data/sampleowner_orchard_tools/function/load.mcfunction"
 test ! -e "$tmp/data/brainage_template"
 test ! -e "$tmp/.github"
 test ! -e "$tmp/.omp/skills/verify-datapack-template"

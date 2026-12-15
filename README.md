@@ -3,15 +3,19 @@ My template for Minecraft datapacks. The easiest way to use this is to click `Us
 
 However, if you are using a Linux-based operating system, it is possible to clone this repository, and perform a refactor by triggering the `init.sh` script like so:
 ```shell
-./init.sh <owner> <datapack_name> 
+./init.sh <owner> <datapack_name> [score_prefix]
 ```
 
 Where `<owner>` is your GitHub username and `<datapack_name>` is your GitHub repository name/datapack name.
 
+The scoreboard prefix can be up to 9 characters long. If the namespace is longer, the script uses initials, e.g. `SampleOwner OrchardTools` gives you `/trigger so_ot.config`. If another datapack uses the same prefix, specify your own, e.g. `./init.sh SampleOwner OrchardTools orchard`.
+
+If the initials are too long, set the `SCORE_PREFIX` repository variable in GitHub Actions and rerun the initialization workflow.
+
 This script is designed to work both with GitHub Actions and manual usage, and will safely delete the .github folder and script file after successful execution.
 
 # Download
-For Minecraft 1.18 to 26.4, download the zip for your exact Minecraft version from the [v1.0.0 release](https://github.com/brainage04/DatapackTemplate/releases/tag/v1.0.0). Place the zip in your world's `datapacks` folder.
+For Minecraft 1.13 to 26.4, download the zip for your exact Minecraft version from the [v1.1.0 release](https://github.com/brainage04/DatapackTemplate/releases/tag/v1.1.0). Place the zip in your world's `datapacks` folder.
 
 # Features
 This datapack has a few useful features to assist in making the user experience as friendly as possible. There are about and config triggers which let players view the about sections and config sections of the datapack.

@@ -3,11 +3,11 @@ tellraw @a [{"text":"Brainage's Template ","color": "green"},{"text": "uninstall
 function brainage_template:sounds/click
 
 # Remove Triggers
-scoreboard objectives remove brainage_template.about
-scoreboard objectives remove brainage_template.config
+scoreboard objectives remove ba_tpl.about
+scoreboard objectives remove ba_tpl.config
 
 # Remove New Player Joined Flag
-scoreboard objectives remove brainage_template.new_player_joined
+scoreboard objectives remove ba_tpl.joined
 
 # Remove Install Flag
-scoreboard objectives remove brainage_template.installed
+scoreboard objectives remove ba_tpl.active
