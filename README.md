@@ -10,6 +10,9 @@ Where `<owner>` is your GitHub username and `<datapack_name>` is your GitHub rep
 
 This script is designed to work both with GitHub Actions and manual usage, and will safely delete the .github folder and script file after successful execution.
 
+# Download
+For Minecraft 1.18 to 26.4, download the zip for your exact Minecraft version from the [v1.0.0 release](https://github.com/brainage04/DatapackTemplate/releases/tag/v1.0.0). Place the zip in your world's `datapacks` folder.
+
 # Features
 This datapack has a few useful features to assist in making the user experience as friendly as possible. There are about and config triggers which let players view the about sections and config sections of the datapack.
 

@@ -2,7 +2,7 @@ name: Verify datapacks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'release-*']
     tags: ['v*']
   workflow_dispatch:
 
