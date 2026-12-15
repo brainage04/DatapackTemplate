@@ -1,0 +1,74 @@
+name: Verify datapacks
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  releases:
+    if: github.repository == 'brainage04/DatapackTemplate'
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.matrix.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: matrix
+        run: |
+          versions=$(.github/pack.sh matrix)
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: releases
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        minecraft: ${{ fromJSON(needs.releases.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pack from the official server metadata
+        id: pack
+        env:
+          VERSION: ${{ matrix.minecraft }}
+        run: |
+          .github/pack.sh "$VERSION" build
+          echo "java=$(cat build/java)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.pack.outputs.java }}
+      - run: .github/verify.sh build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-${{ matrix.minecraft }}
+          path: build/DatapackTemplate-mc${{ matrix.minecraft }}.zip
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [releases, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pack-*
+          merge-multiple: true
+      - name: Attach tested packs to one release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSIONS: ${{ needs.releases.outputs.versions }}
+        run: |
+          for version in $(jq -r '.[]' <<< "$VERSIONS"); do
+            test -s "DatapackTemplate-mc$version.zip"
+          done
+          gh release create "$GITHUB_REF_NAME" DatapackTemplate-mc*.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "DatapackTemplate $GITHUB_REF_NAME" \
+            --notes 'Download the zip for your Minecraft Java Edition version. Put it in the datapacks folder of your world.'
