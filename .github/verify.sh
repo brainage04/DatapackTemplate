@@ -16,8 +16,10 @@ while read -r name; do
     fi
 done < <(grep -rhoE "$namespace:[a-z0-9_/.-]+" unpacked/data | cut -d: -f2 | sort -u)
 
-if grep -rhoE '/trigger [^ "\\]+' unpacked/data | grep -vxE "/trigger $prefix\.(about|config)"; then
-    echo "The chat offers a trigger that the pack does not have" >&2
+buttons=$(grep -rhE '^tellraw .*/trigger ' unpacked/data | cut -d' ' -f3- | sort -u |
+    jq -r '.[] | (.click_event.command // .clickEvent.value // empty) as $run | "\(.text) \($run)"' | sort -u)
+if [[ $buttons != "ABOUT /trigger $prefix.about"$'\n'"CONFIG /trigger $prefix.config" ]]; then
+    printf 'Wrong chat buttons:\n%s\n' "$buttons" >&2
     exit 1
 fi
 
