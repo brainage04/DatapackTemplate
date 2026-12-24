@@ -16,6 +16,11 @@ while read -r name; do
     fi
 done < <(grep -rhoE "$namespace:[a-z0-9_/.-]+" unpacked/data | cut -d: -f2 | sort -u)
 
+if grep -rhoE '/trigger [^ "\\]+' unpacked/data | grep -vxE "/trigger $prefix\.(about|config)"; then
+    echo "The chat offers a trigger that the pack does not have" >&2
+    exit 1
+fi
+
 mkdir world
 mkdir world/datapacks
 cp "$pack" world/datapacks/
