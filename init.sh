@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 if (( $# < 2 || $# > 3 )); then
   echo "Usage: $0 <owner> <datapack_name> [score_prefix]" >&2

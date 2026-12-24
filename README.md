@@ -27,3 +27,6 @@ The config trigger allows operators to install and uninstall the datapack if cha
 This datapack also executes a function when a player joins the world for their first time. This can be used to do things such as assigning them to a team or giving them items to start their playthrough.
 
 There is also a 1 second loop where you can put your more computationally-expensive commands, such as NBT data queries or uses of `/execute`.
+
+# Test
+`.github/test.sh` starts the newest supported Minecraft server twice, once with this datapack and once with a datapack made by `init.sh`, and checks that both load and install. It needs Java, `curl`, `jq`, `zip` and `unzip`. Run it in the template itself: `init.sh` deletes it with the `.github` folder.
