@@ -16,13 +16,13 @@ while read -r name; do
     fi
 done < <(grep -rhoE "$namespace:[a-z0-9_/.-]+" unpacked/data | cut -d: -f2 | sort -u)
 
-# Each button names its trigger twice: in the text shown on hover and in the command it runs.
-expected="ABOUT /trigger $prefix.about /trigger $prefix.about
-CONFIG /trigger $prefix.config /trigger $prefix.config"
+expected="ABOUT runs /trigger $prefix.about and shows /trigger $prefix.about
+CONFIG runs /trigger $prefix.config and shows /trigger $prefix.config"
 for message in load config/new_player_joined; do
     buttons=$(sed -n 's/^tellraw @. //p' "$functions/$message.mcfunction" | jq -r '
-        .[] | . as $button | [tostring | scan("/trigger [a-z0-9_.-]+")] | select(length > 0) |
-        "\($button.text) \(join(" "))"')
+        .[] | (.click_event.command // .clickEvent.value // empty) as $run |
+        (.hover_event // .hoverEvent | tostring | scan("/trigger [^\"\\\\]+")) as $shown |
+        "\(.text) runs \($run) and shows \($shown)"')
     if [[ $buttons != "$expected" ]]; then
         printf 'Wrong chat buttons in %s:\n%s\n' "$message" "$buttons" >&2
         exit 1
