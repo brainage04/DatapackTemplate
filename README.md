@@ -29,4 +29,4 @@ This datapack also executes a function when a player joins the world for their f
 There is also a 1 second loop where you can put your more computationally-expensive commands, such as NBT data queries or uses of `/execute`.
 
 # Test
-`.github/test.sh` starts the newest supported Minecraft server twice, once with this datapack and once with a datapack made by `init.sh`, and checks that both load and install. It needs Java, `curl`, `jq`, `zip` and `unzip`.
+`.github/test.sh` starts the newest supported Minecraft server twice, once with this datapack and once with a datapack made by `init.sh`, and checks that both load and install. It needs Java, `curl`, `jq`, `zip` and `unzip`. Run it in the template itself: `init.sh` deletes it with the `.github` folder.

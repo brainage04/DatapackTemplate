@@ -13,4 +13,4 @@ if grep -rniE "ba_tpl|brainage" "$work/data" "$work/pack.mcmeta"; then
 fi
 cp "$build/release.json" "$build/server.jar" "$work/"
 (cd "$work" && zip -q -r "DatapackTemplate-mc$(jq -er .id release.json).zip" pack.mcmeta data)
-.github/verify.sh "$work"
+.github/verify.sh "$work" sampleowner_orchard_tools so_ot

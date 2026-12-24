@@ -2,15 +2,15 @@
 set -euo pipefail
 
 cd "${1:?Expected pack output directory}"
+namespace=${2:?Expected the namespace of the pack}
+prefix=${3:?Expected the scoreboard prefix of the pack}
 pack=DatapackTemplate-mc$(jq -er .id release.json).zip
 unzip -q "$pack" -d unpacked
-load=$(echo unpacked/data/*/function*/load.mcfunction)
-namespace=$(cut -d/ -f3 <<<"$load")
-prefix=$(sed -nE 's/^scoreboard objectives add (.+)\.active dummy.*/\1/p' "$load")
+functions=$(dirname unpacked/data/"$namespace"/function*/load.mcfunction)
 
-# The server runs a call to a missing function without a word in its log.
+# A function that calls a missing function runs on, with nothing in the server log.
 while read -r name; do
-    if [[ ! -f ${load%load.mcfunction}$name.mcfunction ]]; then
+    if [[ ! -f $functions/$name.mcfunction ]]; then
         echo "Missing function $namespace:$name" >&2
         exit 1
     fi
