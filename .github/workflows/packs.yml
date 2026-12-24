@@ -44,6 +44,9 @@ jobs:
           distribution: temurin
           java-version: ${{ steps.pack.outputs.java }}
       - run: .github/verify.sh build
+      - name: Verify a pack made from the template
+        if: matrix.minecraft == fromJSON(needs.releases.outputs.versions)[0]
+        run: .github/verify-initialized.sh build
       - uses: actions/upload-artifact@v4
         with:
           name: pack-${{ matrix.minecraft }}

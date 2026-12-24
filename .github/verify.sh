@@ -3,6 +3,19 @@ set -euo pipefail
 
 cd "${1:?Expected pack output directory}"
 pack=DatapackTemplate-mc$(jq -er .id release.json).zip
+unzip -q "$pack" -d unpacked
+load=$(echo unpacked/data/*/function*/load.mcfunction)
+namespace=$(cut -d/ -f3 <<<"$load")
+prefix=$(sed -nE 's/^scoreboard objectives add (.+)\.active dummy.*/\1/p' "$load")
+
+# The server runs a call to a missing function without a word in its log.
+while read -r name; do
+    if [[ ! -f ${load%load.mcfunction}$name.mcfunction ]]; then
+        echo "Missing function $namespace:$name" >&2
+        exit 1
+    fi
+done < <(grep -rhoE "$namespace:[a-z0-9_/.-]+" unpacked/data | cut -d: -f2 | sort -u)
+
 mkdir world
 mkdir world/datapacks
 cp "$pack" world/datapacks/
@@ -21,12 +34,12 @@ timeout --kill-after=15s "$server_timeout" java -XX:ActiveProcessorCount=2 -Xmx1
     tee server.log | while IFS= read -r line; do
         echo "$line"
         if [[ $line == *'Done ('*'For help'* ]]; then
-            cat >&3 <<'EOF'
+            cat >&3 <<EOF
 datapack list enabled
-scoreboard players get #pack ba_tpl.active
-scoreboard players set #pack ba_tpl.active 0
-function brainage_template:config/install
-scoreboard players get #pack ba_tpl.active
+scoreboard players get #pack $prefix.active
+scoreboard players set #pack $prefix.active 0
+function $namespace:config/install
+scoreboard players get #pack $prefix.active
 stop
 EOF
         fi
@@ -36,5 +49,5 @@ if grep -Ei "/(ERROR|FATAL)\]|couldn't load|failed to (load|parse)|parse error|w
     exit 1
 fi
 grep -F 'enabled:' server.log | grep -F "file/$pack"
-grep -F 'function' server.log | grep -F 'brainage_template:config/install'
+grep -F 'function' server.log | grep -F "$namespace:config/install"
 test "$(grep -Fc '#pack has 1' server.log)" -eq 2
